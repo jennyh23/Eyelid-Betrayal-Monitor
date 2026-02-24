@@ -393,6 +393,21 @@ body {
   background: linear-gradient(to bottom, #A8D8FF 0%, #60A0F0 45%, #4080D0 55%, #60A0F0 100%);
 }
 
+.glossy-btn.lang {
+  background: linear-gradient(to bottom, #FFD080 0%, #F0A030 45%, #D08020 55%, #F0A030 100%);
+  border-color: #FFD090;
+  padding: 9px 18px;
+  font-size: 14px;
+  min-width: 60px;
+}
+.glossy-btn.lang:hover {
+  background: linear-gradient(to bottom, #FFE0A0 0%, #F0B050 45%, #E09030 55%, #F0B050 100%);
+}
+.glossy-btn.lang .lang-active {
+  text-decoration: underline;
+  font-weight: bold;
+}
+
 /* ============================================
    ~*~ MARQUEE FOOTER ~*~
    ============================================ */
@@ -482,6 +497,32 @@ body {
   to { transform: scale(1.08); opacity: 0.85; }
 }
 
+.alarm-baby-img {
+  display: none;
+  width: clamp(120px, 25vw, 220px);
+  border-radius: 0;
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  margin: 10px 0;
+  animation: baby-shake 0.15s linear infinite;
+}
+
+.alarm-baby-img.visible {
+  display: block;
+}
+
+@keyframes baby-shake {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  15%  { transform: translate(-6px, 4px) rotate(-3deg); }
+  30%  { transform: translate(5px, -3px) rotate(2deg); }
+  45%  { transform: translate(-4px, -5px) rotate(-2deg); }
+  60%  { transform: translate(6px, 3px) rotate(3deg); }
+  75%  { transform: translate(-3px, 5px) rotate(-1deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
 .alarm-sub {
   color: #FFD0D0;
   font-size: clamp(16px, 3vw, 26px);
@@ -545,6 +586,19 @@ body {
 /* ============================================
    ~*~ RESPONSIVE ~*~
    ============================================ */
+body.lang-vi,
+body.lang-vi .glossy-btn,
+body.lang-vi .status-title,
+body.lang-vi .app-subtitle,
+body.lang-vi .footer-text,
+body.lang-vi .marquee-text,
+body.lang-vi .alarm-title,
+body.lang-vi .alarm-sub,
+body.lang-vi .alarm-sub-small {
+  font-family: 'Trebuchet MS', Helvetica, Arial, sans-serif;
+  font-weight: 600;
+}
+
 @media (max-width: 520px) {
   .cam-inner { width: 300px; }
   .main-window { margin-top: 10px; }
@@ -571,7 +625,7 @@ body {
 
   <div class="window-body">
     <div class="app-header">
-      <div class="app-title">~*~ StayAwake v2.003 ~*~</div>
+      <div class="app-title">~*~ stay-awake-queen.com ~*~</div>
       <div class="app-subtitle">"ur personal anti-sleep guardian angel"</div>
     </div>
 
@@ -582,7 +636,7 @@ body {
         <canvas id="overlay-canvas"></canvas>
         <div class="cam-label">EYE-TRACK SYS</div>
         <div id="loading-overlay">
-          <div>initializing neural eye scanner<span class="loading-dots"></span></div>
+          <div id="loading-text">initializing neural eye scanner<span class="loading-dots"></span></div>
           <div style="font-size:12px; color:#D090D0;" id="loading-status">waiting for u to press start</div>
         </div>
       </div>
@@ -593,15 +647,15 @@ body {
       <div class="status-title">~*~ System Status Report ~*~</div>
 
       <div class="status-row">
-        <span class="status-label">EYES:</span>
+        <span class="status-label" id="label-eyes">EYES:</span>
         <span class="status-value offline" id="eye-status">standby</span>
       </div>
       <div class="status-row">
-        <span class="status-label">THREAT LEVEL:</span>
+        <span class="status-label" id="label-threat">THREAT LEVEL:</span>
         <span class="status-value offline" id="threat-level">offline</span>
       </div>
       <div class="status-row">
-        <span class="status-label">CLOSED FOR:</span>
+        <span class="status-label" id="label-closed">CLOSED FOR:</span>
         <span class="status-value offline" id="closed-timer">0.0s</span>
       </div>
 
@@ -616,6 +670,9 @@ body {
     <div class="btn-row">
       <button class="glossy-btn" id="start-btn" onclick="startSystem()">Start Watching</button>
       <button class="glossy-btn blue" id="stop-btn" onclick="stopSystem()" disabled>Stop</button>
+      <button class="glossy-btn lang" id="lang-btn" onclick="toggleLanguage()">
+        <span class="lang-active">EN</span> / VI
+      </button>
     </div>
 
     <div class="footer-text">~*~ best viewed at 1024x768 ~*~ do NOT fall asleep ~*~</div>
@@ -624,22 +681,26 @@ body {
 
 <!-- scrolling marquee -->
 <div class="marquee-bar">
-  <div class="marquee-text">
-    welcome 2 stayawake dot exe
+  <div class="marquee-text" id="marquee-text">
+    Sleep cycles repeat ~90 minutes.
     <span class="separator"> *~* </span>
-    keeping u conscious since 2003
+    REM sleep happens later in the night.
     <span class="separator"> *~* </span>
-    powered by luv and caffeine
+    Sleep pressure builds the longer you're awake.
     <span class="separator"> *~* </span>
-    this software is NOT fda approved
+    Circadian rhythm is set by light timing.
     <span class="separator"> *~* </span>
-    pls drink water
+    Naps don't replace nighttime sleep.
     <span class="separator"> *~* </span>
-    do not operate heavy machinery while drowsy
+    Long naps can cause sleep inertia.
     <span class="separator"> *~* </span>
-    ur doing great sweetie just keep those eyes open
+    Microsleeps can happen without notice.
     <span class="separator"> *~* </span>
-    StayAwake v2.003 -- all rights reserved by nobody
+    Sleep loss reduces attention and performance.
+    <span class="separator"> *~* </span>
+    Sleep is an active biological process.
+    <span class="separator"> *~* </span>
+    Sleep debt builds over multiple days.
     <span class="separator"> *~* </span>
   </div>
 </div>
@@ -647,8 +708,9 @@ body {
 <!-- alarm overlay (hidden until triggered) -->
 <div id="alarm-overlay">
   <div class="alarm-title" id="alarm-title">DROWSINESS IS A RED ALERT</div>
+  <img id="alarm-img" src="jennybaby.png" alt="" class="alarm-baby-img">
   <div class="alarm-sub" id="alarm-sub">Your eyelids have betrayed you.</div>
-  <div class="alarm-sub-small">open your eyes to dismiss this very important alert</div>
+  <div class="alarm-sub-small" id="alarm-sub-small">open your eyes to dismiss this very important alert</div>
 </div>
 
 <script>
@@ -675,19 +737,139 @@ let cameraObj = null;
 let audioCtx = null;
 let alarmOscillators = [];
 let alarmMessageIdx = 0;
+let currentLang = 'en';
 
-const alarmMessages = [
-  "Your eyelids have betrayed you.",
-  "WAKE UP. THIS IS NOT A DRILL.",
-  "The void called. It wants your consciousness back.",
-  "Sleep is for the weak and the horizontal.",
-  "Your computer is personally offended rn.",
-  "Did u just... fall asleep?? in THIS economy??",
-  "HEY. HELLO. ANYONE HOME IN THERE.",
-  "Consciousness is a privilege, not a right.",
-  "This is an intervention. From your webcam.",
-  "ur eyelids said 'goodnight' but I said NO.",
-];
+/* ============================================
+   TRANSLATIONS (EN / VI)
+   ============================================ */
+const TR = {
+  en: {
+    appTitle: '~*~ stay-awake-queen.com ~*~',
+    titleBar: 'StayAwake.exe - Digital Drowsiness Defense System v2.003',
+    appSubtitle: '"ur personal anti-sleep guardian angel"',
+    camLabel: 'EYE-TRACK SYS',
+    loadingInit: 'initializing neural eye scanner',
+    loadingWait: 'waiting for u to press start',
+    loadingCam: 'requesting camera permission...',
+    loadingModel: 'loading face mesh model (be patient pls)...',
+    loadingDenied: 'camera denied or not found -- pls allow camera access and reload',
+    loadingFetch: 'failed to load model files -- try serving via localhost',
+    loadingStopped: 'system stopped -- press start to resume',
+    statusTitle: '~*~ System Status Report ~*~',
+    labelEyes: 'EYES:',
+    labelThreat: 'THREAT LEVEL:',
+    labelClosed: 'CLOSED FOR:',
+    startBtn: 'Start Watching',
+    stopBtn: 'Stop',
+    footer: '~*~ best viewed at 1024x768 ~*~ do NOT fall asleep ~*~',
+    standby: 'standby',
+    offline: 'offline',
+    operational: 'operational',
+    safeThreat: 'none - u r safe',
+    blinkEyes: 'suspicious blink detected',
+    blinkThreat: 'low - just a blink... right?',
+    concernEyes: 'CONCERNING EYELID ACTIVITY',
+    concernThreat: 'medium - hmmm excuse me??',
+    criticalEyes: 'CRITICAL - ur literally dozing off',
+    criticalThreat: 'HIGH - this is ur LAST warning',
+    failureEyes: 'EYELID FAILURE',
+    failureThreat: 'MAXIMUM',
+    noFaceEyes: 'NO FACE - are u even there??',
+    noFaceThreat: 'unknown',
+    alarmTitle: 'DROWSINESS IS A RED ALERT',
+    alarmDismiss: 'open your eyes to dismiss this very important alert',
+    alertClose: 'nice try but u cannot escape StayAwake.exe\n\nresistance is futile',
+    alertMinimize: 'minimizing?? ur sleep is not minimized enough apparently',
+    marquee: [
+      'Sleep cycles repeat ~90 minutes.',
+      'REM sleep happens later in the night.',
+      'Sleep pressure builds the longer you\'re awake.',
+      'Circadian rhythm is set by light timing.',
+      'Naps don\'t replace nighttime sleep.',
+      'Long naps can cause sleep inertia.',
+      'Microsleeps can happen without notice.',
+      'Sleep loss reduces attention and performance.',
+      'Sleep is an active biological process.',
+      'Sleep debt builds over multiple days.',
+    ],
+    alarmMessages: [
+      'Your eyelids have betrayed you.',
+      'WAKE UP. THIS IS NOT A DRILL.',
+      'The void called. It wants your consciousness back.',
+      'Sleep is for the weak and the horizontal.',
+      'Your computer is personally offended rn.',
+      'Did u just... fall asleep?? in THIS economy??',
+      'HEY. HELLO. ANYONE HOME IN THERE.',
+      'Consciousness is a privilege, not a right.',
+      'This is an intervention. From your webcam.',
+      'ur eyelids said \'goodnight\' but I said NO.',
+    ],
+  },
+  vi: {
+    appTitle: '~*~ thuc-day-di-ba.com ~*~',
+    titleBar: 'thuc-day-di-ba.com - H\u1EC7 Th\u1ED1ng Ch\u1ED1ng Ng\u1EE7 G\u1EADt',
+    appSubtitle: '"thi\xEAn th\u1EA7n h\u1ED9 m\u1EC7nh ch\u1ED1ng ng\u1EE7 c\u1EE7a b\u1EA1n"',
+    camLabel: 'H\u1EC6 TH\u1ED0NG THEO D\xD5I M\u1EACT',
+    loadingInit: '\u0111ang kh\u1EDFi \u0111\u1ED9ng m\xE1y qu\xE9t m\u1EAFt th\u1EA7n kinh',
+    loadingWait: '\u0111ang ch\u1EDD b\u1EA1n b\u1EA5m n\xFAt b\u1EAFt \u0111\u1EA7u',
+    loadingCam: '\u0111ang y\xEAu c\u1EA7u quy\u1EC1n truy c\u1EADp camera...',
+    loadingModel: '\u0111ang t\u1EA3i m\xF4 h\xECnh face mesh (ki\xEAn nh\u1EABn nha)...',
+    loadingDenied: 'camera b\u1ECB t\u1EEB ch\u1ED1i ho\u1EB7c kh\xF4ng t\xECm th\u1EA5y -- xin h\xE3y cho ph\xE9p camera v\xE0 t\u1EA3i l\u1EA1i',
+    loadingFetch: 'kh\xF4ng t\u1EA3i \u0111\u01B0\u1EE3c file m\xF4 h\xECnh -- th\u1EED ch\u1EA1y qua localhost',
+    loadingStopped: 'h\u1EC7 th\u1ED1ng \u0111\xE3 d\u1EEBng -- b\u1EA5m b\u1EAFt \u0111\u1EA7u \u0111\u1EC3 ti\u1EBFp t\u1EE5c',
+    statusTitle: '~*~ B\xE1o C\xE1o T\xECnh Tr\u1EA1ng H\u1EC7 Th\u1ED1ng ~*~',
+    labelEyes: 'M\u1EACT:',
+    labelThreat: 'M\u1EECC \u0110\u1ED8 NGUY HI\u1EC2M:',
+    labelClosed: '\u0110\xC3 NH\u1EAEM TRONG:',
+    startBtn: 'B\u1EAFt \u0110\u1EA7u Theo D\xF5i',
+    stopBtn: 'D\u1EEBng',
+    footer: '~*~ xem t\u1ED1t nh\u1EA5t \u1EDF 1024x768 ~*~ KH\xD4NG \u0111\u01B0\u1EE3c ng\u1EE7 ~*~',
+    standby: 'ch\u1EDD \u0111\u1EE3i',
+    offline: 'ngo\u1EA1i tuy\u1EBFn',
+    operational: 'ho\u1EA1t \u0111\u1ED9ng b\xECnh th\u01B0\u1EDDng',
+    safeThreat: 'kh\xF4ng c\xF3 - b\u1EA1n an to\xE0n',
+    blinkEyes: 'ph\xE1t hi\u1EC7n ch\u1EDBp m\u1EAFt b\u1EA5t th\u01B0\u1EDDng',
+    blinkThreat: 'th\u1EA5p - ch\u1EC9 l\xE0 ch\u1EDBp m\u1EAFt th\xF4i... \u0111\xFAng kh\xF4ng?',
+    concernEyes: 'HO\u1EA0T \u0110\u1ED8NG M\xCD M\u1EACT \u0110\xC1NG LO NG\u1EA0I',
+    concernThreat: 'trung b\xECnh - \u01A1 xin l\u1ED7i????',
+    criticalEyes: 'NGUY C\u1EA4P - b\u1EA1n \u0111ang ng\u1EE7 th\u1EADt s\u1EF1 \u0111\xF3',
+    criticalThreat: 'CAO - \u0111\xE2y l\xE0 c\u1EA3nh b\xE1o CU\u1ED0I C\xD9NG',
+    failureEyes: 'M\xCD M\u1EACT TH\u1EA4T B\u1EA0I',
+    failureThreat: 'T\u1ED0I \u0110A',
+    noFaceEyes: 'KH\xD4NG TH\u1EA4Y M\u1EB6T - b\u1EA1n c\xF3 \u1EDF \u0111\xF3 kh\xF4ng??',
+    noFaceThreat: 'kh\xF4ng r\xF5',
+    alarmTitle: 'Th\u1EE9c D\u1EADy \u0110i N\xE0ng!!',
+    alarmDismiss: 'm\u1EDF m\u1EAFt ra \u0111\u1EC3 t\u1EAFt c\u1EA3nh b\xE1o r\u1EA5t quan tr\u1ECDng n\xE0y',
+    alertClose: 't\u01B0\u1EDFng tho\xE1t \u0111\u01B0\u1EE3c StayAwake.exe h\u1EA3\n\nkh\xE1ng c\u1EF1 l\xE0 v\xF4 \xEDch',
+    alertMinimize: 'thu nh\u1ECF?? gi\u1EA5c ng\u1EE7 c\u1EE7a b\u1EA1n ch\u01B0a thu nh\u1ECF \u0111\u1EE7 \u0111\xE2u',
+    marquee: [
+      'Chu k\u1EF3 gi\u1EA5c ng\u1EE7 l\u1EB7p l\u1EA1i ~90 ph\xFAt.',
+      'Gi\u1EA5c ng\u1EE7 REM x\u1EA3y ra mu\u1ED9n h\u01A1n trong \u0111\xEAm.',
+      '\xC1p l\u1EF1c ng\u1EE7 t\u0103ng c\xE0ng l\xE2u b\u1EA1n th\u1EE9c.',
+      'Nh\u1ECBp sinh h\u1ECDc \u0111\u01B0\u1EE3c \u0111i\u1EC1u ch\u1EC9nh b\u1EDFi \xE1nh s\xE1ng.',
+      'Ng\u1EE7 tr\u01B0a kh\xF4ng thay th\u1EBF gi\u1EA5c ng\u1EE7 \u0111\xEAm.',
+      'Ng\u1EE7 tr\u01B0a d\xE0i c\xF3 th\u1EC3 g\xE2y qu\xE1n t\xEDnh gi\u1EA5c ng\u1EE7.',
+      'Vi gi\u1EA5c ng\u1EE7 c\xF3 th\u1EC3 x\u1EA3y ra m\xE0 kh\xF4ng hay bi\u1EBFt.',
+      'Thi\u1EBFu ng\u1EE7 l\xE0m gi\u1EA3m s\u1EF1 ch\xFA \xFD v\xE0 hi\u1EC7u su\u1EA5t.',
+      'Gi\u1EA5c ng\u1EE7 l\xE0 m\u1ED9t qu\xE1 tr\xECnh sinh h\u1ECDc ch\u1EE7 \u0111\u1ED9ng.',
+      'N\u1EE3 gi\u1EA5c ng\u1EE7 t\xEDch l\u0169y qua nhi\u1EC1u ng\xE0y.',
+    ],
+    alarmMessages: [
+      'M\xED m\u1EAFt c\u1EE7a b\u1EA1n \u0111\xE3 ph\u1EA3n b\u1ED9i b\u1EA1n.',
+      'TH\u1EE8C D\u1EACY. \u0110\xC2Y KH\xD4NG PH\u1EA2I L\xC0 T\u1EACP TR\u1EACN.',
+      'H\u01B0 v\xF4 \u0111\xE3 g\u1ECDi. N\xF3 mu\u1ED1n \xFD th\u1EE9c c\u1EE7a b\u1EA1n tr\u1EDF l\u1EA1i.',
+      'Ng\u1EE7 l\xE0 d\xE0nh cho k\u1EBB y\u1EBFu v\xE0 ng\u01B0\u1EDDi n\u1EB1m ngang.',
+      'M\xE1y t\xEDnh c\u1EE7a b\u1EA1n \u0111ang b\u1ECB x\xFAc ph\u1EA1m lu\xF4n \u0111\xF3.',
+      'B\u1EA1n v\u1EEBa... ng\u1EE7 g\u1EADt h\u1EA3?? trong N\u1EC0N KINH T\u1EBE N\xC0Y??',
+      'N\xC0Y. XIN CH\xC0O. C\xD3 AI \u1EDE NH\xC0 KH\xD4NG.',
+      '\xDD th\u1EE9c l\xE0 \u0111\u1EB7c quy\u1EC1n, kh\xF4ng ph\u1EA3i quy\u1EC1n l\u1EE3i.',
+      '\u0110\xE2y l\xE0 m\u1ED9t cu\u1ED9c can thi\u1EC7p. T\u1EEB webcam c\u1EE7a b\u1EA1n.',
+      'm\xED m\u1EAFt b\u1EA1n n\xF3i \'ch\xFAc ng\u1EE7 ngon\' nh\u01B0ng tui n\xF3i KH\xD4NG.',
+    ],
+  }
+};
+
+function t(key) { return TR[currentLang][key] || TR.en[key] || key; }
 
 /* ============================================
    DOM REFS
@@ -807,11 +989,24 @@ function activateAlarm() {
   alarmActive = true;
   alarmOverlay.classList.add('active');
   document.body.classList.add('alarm-shaker');
+  alarmTitleEl.textContent = t('alarmTitle');
+  document.getElementById('alarm-sub-small').textContent = t('alarmDismiss');
+
+  const alarmImg = document.getElementById('alarm-img');
+  if (currentLang === 'vi') {
+    alarmImg.classList.add('visible');
+  } else {
+    alarmImg.classList.remove('visible');
+  }
+
   startAlarmSound();
 
+  const msgs = t('alarmMessages');
+  alarmSubEl.textContent = msgs[0];
   alarmMsgInterval = setInterval(() => {
-    alarmMessageIdx = (alarmMessageIdx + 1) % alarmMessages.length;
-    alarmSubEl.textContent = alarmMessages[alarmMessageIdx];
+    const m = t('alarmMessages');
+    alarmMessageIdx = (alarmMessageIdx + 1) % m.length;
+    alarmSubEl.textContent = m[alarmMessageIdx];
   }, 2500);
 }
 
@@ -820,6 +1015,7 @@ function deactivateAlarm() {
   alarmActive = false;
   alarmOverlay.classList.remove('active');
   document.body.classList.remove('alarm-shaker');
+  document.getElementById('alarm-img').classList.remove('visible');
   stopAlarmSound();
   if (alarmMsgInterval) {
     clearInterval(alarmMsgInterval);
@@ -858,9 +1054,9 @@ function handleNoFace() {
   smoothedEAR = 0.3;
   closedSince = null;
   deactivateAlarm();
-  eyeStatusEl.textContent = 'NO FACE - are u even there??';
+  eyeStatusEl.textContent = t('noFaceEyes');
   eyeStatusEl.className = 'status-value warn';
-  threatLevelEl.textContent = 'unknown';
+  threatLevelEl.textContent = t('noFaceThreat');
   threatLevelEl.className = 'status-value warn';
   closedTimerEl.textContent = '---';
   closedTimerEl.className = 'status-value offline';
@@ -881,37 +1077,37 @@ function updateUI(eyesClosed, elapsed) {
   timerBar.style.width = pct + '%';
 
   if (!eyesClosed) {
-    eyeStatusEl.textContent = 'operational';
+    eyeStatusEl.textContent = t('operational');
     eyeStatusEl.className = 'status-value ok';
-    threatLevelEl.textContent = 'none - u r safe';
+    threatLevelEl.textContent = t('safeThreat');
     threatLevelEl.className = 'status-value ok';
     closedTimerEl.className = 'status-value ok';
     timerBar.className = '';
   } else if (seconds < 3) {
-    eyeStatusEl.textContent = 'suspicious blink detected';
+    eyeStatusEl.textContent = t('blinkEyes');
     eyeStatusEl.className = 'status-value warn';
-    threatLevelEl.textContent = 'low - just a blink... right?';
+    threatLevelEl.textContent = t('blinkThreat');
     threatLevelEl.className = 'status-value ok';
     closedTimerEl.className = 'status-value warn';
     timerBar.className = '';
   } else if (seconds < 7) {
-    eyeStatusEl.textContent = 'CONCERNING EYELID ACTIVITY';
+    eyeStatusEl.textContent = t('concernEyes');
     eyeStatusEl.className = 'status-value warn';
-    threatLevelEl.textContent = 'medium - hmmm excuse me??';
+    threatLevelEl.textContent = t('concernThreat');
     threatLevelEl.className = 'status-value warn';
     closedTimerEl.className = 'status-value warn';
     timerBar.className = 'warn';
   } else if (seconds < 10) {
-    eyeStatusEl.textContent = 'CRITICAL - ur literally dozing off';
+    eyeStatusEl.textContent = t('criticalEyes');
     eyeStatusEl.className = 'status-value danger';
-    threatLevelEl.textContent = 'HIGH - this is ur LAST warning';
+    threatLevelEl.textContent = t('criticalThreat');
     threatLevelEl.className = 'status-value danger';
     closedTimerEl.className = 'status-value danger';
     timerBar.className = 'danger';
   } else {
-    eyeStatusEl.textContent = 'EYELID FAILURE';
+    eyeStatusEl.textContent = t('failureEyes');
     eyeStatusEl.className = 'status-value danger blink-fast';
-    threatLevelEl.textContent = 'MAXIMUM';
+    threatLevelEl.textContent = t('failureThreat');
     threatLevelEl.className = 'status-value danger blink-fast';
     closedTimerEl.className = 'status-value danger';
     timerBar.className = 'danger';
@@ -989,7 +1185,7 @@ function onFaceMeshResults(results) {
    ============================================ */
 async function startSystem() {
   startBtn.disabled = true;
-  loadingStatus.textContent = 'requesting camera permission...';
+  loadingStatus.textContent = t('loadingCam');
 
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -1001,7 +1197,7 @@ async function startSystem() {
     canvasEl.width = videoEl.videoWidth || 640;
     canvasEl.height = videoEl.videoHeight || 480;
 
-    loadingStatus.textContent = 'loading face mesh model (be patient pls)...';
+    loadingStatus.textContent = t('loadingModel');
 
     if (!faceMesh) initFaceMesh();
 
@@ -1029,9 +1225,9 @@ async function startSystem() {
     startBtn.disabled = false;
 
     if (err.name === 'NotAllowedError' || err.name === 'NotFoundError') {
-      loadingStatus.textContent = 'camera denied or not found -- pls allow camera access and reload';
+      loadingStatus.textContent = t('loadingDenied');
     } else if (err.message && err.message.includes('fetch')) {
-      loadingStatus.textContent = 'failed to load model files -- try serving via localhost';
+      loadingStatus.textContent = t('loadingFetch');
     }
   }
 }
@@ -1053,12 +1249,12 @@ function stopSystem() {
 
   canvasCtx.clearRect(0, 0, canvasEl.width, canvasEl.height);
   loadingEl.style.display = 'flex';
-  loadingStatus.textContent = 'system stopped -- press start to resume';
+  loadingStatus.textContent = t('loadingStopped');
   loadingStatus.style.color = '#D090D0';
 
-  eyeStatusEl.textContent = 'standby';
+  eyeStatusEl.textContent = t('standby');
   eyeStatusEl.className = 'status-value offline';
-  threatLevelEl.textContent = 'offline';
+  threatLevelEl.textContent = t('offline');
   threatLevelEl.className = 'status-value offline';
   closedTimerEl.textContent = '0.0s';
   closedTimerEl.className = 'status-value offline';
@@ -1077,11 +1273,11 @@ function stopSystem() {
    DECORATIVE: fake title bar buttons
    ============================================ */
 document.querySelector('.title-btn.close').addEventListener('click', () => {
-  alert('nice try but u cannot escape StayAwake.exe\n\nresistance is futile');
+  alert(t('alertClose'));
 });
 
 document.querySelector('.title-btn.minimize').addEventListener('click', () => {
-  alert('minimizing?? ur sleep is not minimized enough apparently');
+  alert(t('alertMinimize'));
 });
 
 document.querySelector('.title-btn.maximize').addEventListener('click', () => {
@@ -1091,6 +1287,49 @@ document.querySelector('.title-btn.maximize').addEventListener('click', () => {
     document.exitFullscreen().catch(() => {});
   }
 });
+
+/* ============================================
+   LANGUAGE TOGGLE
+   ============================================ */
+function applyStaticTranslations() {
+  document.querySelector('.title-bar-text').textContent = t('titleBar');
+  const appTitleText = t('appTitle');
+  if (appTitleText) document.querySelector('.app-title').textContent = appTitleText;
+  document.querySelector('.app-subtitle').textContent = t('appSubtitle');
+  document.querySelector('.cam-label').textContent = t('camLabel');
+  document.getElementById('loading-text').innerHTML = t('loadingInit') + '<span class="loading-dots"></span>';
+  document.querySelector('.status-title').textContent = t('statusTitle');
+  document.getElementById('label-eyes').textContent = t('labelEyes');
+  document.getElementById('label-threat').textContent = t('labelThreat');
+  document.getElementById('label-closed').textContent = t('labelClosed');
+  startBtn.textContent = t('startBtn');
+  stopBtn.textContent = t('stopBtn');
+  document.querySelector('.footer-text').textContent = t('footer');
+  alarmTitleEl.textContent = t('alarmTitle');
+  document.getElementById('alarm-sub-small').textContent = t('alarmDismiss');
+
+  const sep = ' <span class="separator"> *~* </span> ';
+  document.getElementById('marquee-text').innerHTML = t('marquee').join(sep) + sep;
+
+  if (!isRunning) {
+    loadingStatus.textContent = t('loadingWait');
+    eyeStatusEl.textContent = t('standby');
+    threatLevelEl.textContent = t('offline');
+  }
+}
+
+function toggleLanguage() {
+  currentLang = currentLang === 'en' ? 'vi' : 'en';
+  const btn = document.getElementById('lang-btn');
+  if (currentLang === 'vi') {
+    btn.innerHTML = 'EN / <span class="lang-active">VI</span>';
+    document.body.classList.add('lang-vi');
+  } else {
+    btn.innerHTML = '<span class="lang-active">EN</span> / VI';
+    document.body.classList.remove('lang-vi');
+  }
+  applyStaticTranslations();
+}
 </script>
 </body>
 </html>
