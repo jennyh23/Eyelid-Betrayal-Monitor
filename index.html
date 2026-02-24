@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>~*~ StayAwake v2.003 ~*~ ur digital guardian angel ~*~</title>
+<link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+<style>
+/* ============================================
+   ~*~ GLOBAL STYLES ~*~
+   ============================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #FFE0F0 0%, #E8D5F5 30%, #D0E8FF 60%, #FFE0F0 100%);
+  background-size: 400% 400%;
+  animation: bg-shift 12s ease-in-out infinite;
+  font-family: 'Bubblegum Sans', 'Comic Sans MS', 'Trebuchet MS', cursive;
+  color: #4A0060;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@keyframes bg-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ============================================
+   ~*~ SPARKLE LAYER ~*~
+   ============================================ */
+#sparkle-container {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.sparkle {
+  position: absolute;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFF 0%, rgba(255,255,255,0) 70%);
+  animation: twinkle var(--dur) ease-in-out infinite;
+  animation-delay: var(--delay);
+  opacity: 0;
+}
+
+.sparkle.pink { background: radial-gradient(circle, #FFB6C1 0%, rgba(255,182,193,0) 70%); }
+.sparkle.blue { background: radial-gradient(circle, #87CEEB 0%, rgba(135,206,235,0) 70%); }
+.sparkle.gold { background: radial-gradient(circle, #FFD700 0%, rgba(255,215,0,0) 70%); }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.5) rotate(180deg); }
+}
+
+/* ============================================
+   ~*~ CHROME FRAME / WINDOW STYLES ~*~
+   ============================================ */
+.main-window {
+  position: relative;
+  z-index: 1;
+  margin-top: 20px;
+  width: 680px;
+  max-width: 95vw;
+  border-radius: 14px;
+  border: 3px solid #A0A0A0;
+  box-shadow:
+    0 0 0 1px #DDD,
+    0 0 0 3px #888,
+    inset 0 1px 0 rgba(255,255,255,0.5),
+    0 8px 32px rgba(80, 0, 80, 0.25);
+  overflow: hidden;
+  background: linear-gradient(to bottom, #F0E0F8 0%, #FFF0F8 100%);
+}
+
+.title-bar {
+  background: linear-gradient(to bottom, #A76BCF 0%, #7B3FA0 45%, #6A2E8F 55%, #8B4FBF 100%);
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid #5A1F7A;
+  user-select: none;
+}
+
+.title-bar-text {
+  color: #FFF;
+  font-size: 14px;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  letter-spacing: 0.5px;
+}
+
+.title-bar-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.title-btn {
+  width: 18px; height: 18px;
+  border-radius: 3px;
+  border: 1px outset #CCC;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  cursor: default;
+  color: #333;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+}
+
+.title-btn.minimize { background: linear-gradient(to bottom, #E8E8E8, #C0C0C0); }
+.title-btn.maximize { background: linear-gradient(to bottom, #E8E8E8, #C0C0C0); }
+.title-btn.close { background: linear-gradient(to bottom, #FF9090, #CC4040); color: #FFF; }
+
+.window-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ============================================
+   ~*~ HEADER / TITLE AREA ~*~
+   ============================================ */
+.app-header {
+  text-align: center;
+  padding: 8px 0;
+}
+
+.app-title {
+  font-size: 28px;
+  background: linear-gradient(to right, #FF69B4, #9B59B6, #3498DB, #FF69B4);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer-text 3s linear infinite;
+  filter: drop-shadow(0 2px 4px rgba(155, 89, 182, 0.3));
+}
+
+@keyframes shimmer-text {
+  to { background-position: 200% center; }
+}
+
+.app-subtitle {
+  font-size: 13px;
+  color: #9B59B6;
+  margin-top: 2px;
+  letter-spacing: 1px;
+}
+
+/* ============================================
+   ~*~ WEBCAM CHROME FRAME ~*~
+   ============================================ */
+.cam-frame {
+  background: linear-gradient(145deg, #E0E0E0 0%, #A8A8A8 25%, #D0D0D0 50%, #909090 75%, #C0C0C0 100%);
+  padding: 8px;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 2px #777,
+    inset 0 1px 0 rgba(255,255,255,0.6),
+    0 6px 20px rgba(0,0,0,0.2);
+  position: relative;
+}
+
+.cam-inner {
+  position: relative;
+  width: 480px;
+  max-width: 70vw;
+  aspect-ratio: 4/3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #1a0020;
+  border: 2px solid #555;
+}
+
+#webcam {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+}
+
+#overlay-canvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: scaleX(-1);
+}
+
+.cam-label {
+  position: absolute;
+  top: 8px; left: 10px;
+  background: rgba(0,0,0,0.6);
+  color: #0F0;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 1px;
+  z-index: 2;
+  transform: none;
+}
+
+#loading-overlay {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(30, 0, 40, 0.85);
+  color: #FFB6C1;
+  font-size: 16px;
+  gap: 12px;
+  z-index: 5;
+}
+
+.loading-dots::after {
+  content: '';
+  animation: dots 1.5s steps(4, end) infinite;
+}
+@keyframes dots {
+  0% { content: ''; }
+  25% { content: '.'; }
+  50% { content: '..'; }
+  75% { content: '...'; }
+}
+
+/* ============================================
+   ~*~ STATUS PANEL ~*~
+   ============================================ */
+.status-panel {
+  width: 100%;
+  max-width: 500px;
+  background: linear-gradient(to bottom, #FFF5FA, #F0E0F0);
+  border: 2px solid #D8A0D8;
+  border-radius: 12px;
+  padding: 14px 18px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.8),
+    0 3px 8px rgba(150,0,150,0.1);
+}
+
+.status-title {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #8B3A8B;
+  border-bottom: 1px dashed #D8A0D8;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 15px;
+}
+
+.status-label {
+  color: #6A2C6A;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.status-value {
+  font-family: 'Courier New', monospace;
+  font-weight: bold;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.status-value.ok {
+  background: linear-gradient(to bottom, #C0FFC0, #80D080);
+  color: #005000;
+  border: 1px solid #60A060;
+}
+
+.status-value.warn {
+  background: linear-gradient(to bottom, #FFFF90, #E0C000);
+  color: #604000;
+  border: 1px solid #C0A030;
+}
+
+.status-value.danger {
+  background: linear-gradient(to bottom, #FFA0A0, #E04040);
+  color: #FFF;
+  border: 1px solid #C03030;
+}
+
+.status-value.offline {
+  background: linear-gradient(to bottom, #D0D0D0, #A0A0A0);
+  color: #404040;
+  border: 1px solid #808080;
+}
+
+#timer-bar-container {
+  margin-top: 8px;
+  height: 14px;
+  background: linear-gradient(to bottom, #E0D0E0, #C8B0C8);
+  border-radius: 7px;
+  border: 1px solid #A080A0;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.15);
+}
+
+#timer-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 7px;
+  background: linear-gradient(to bottom, #60D060, #30A030);
+  transition: width 0.3s ease, background 0.3s ease;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+#timer-bar.warn { background: linear-gradient(to bottom, #F0D030, #C0A000); }
+#timer-bar.danger { background: linear-gradient(to bottom, #F04040, #C00000); }
+
+/* ============================================
+   ~*~ BUTTONS ~*~
+   ============================================ */
+.btn-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+.glossy-btn {
+  background: linear-gradient(to bottom, #FFA0CC 0%, #FF69B4 45%, #E04890 55%, #FF69B4 100%);
+  border: 2px outset #FFB6C1;
+  border-radius: 8px;
+  color: #FFF;
+  font-family: 'Bubblegum Sans', 'Comic Sans MS', cursive;
+  font-size: 16px;
+  padding: 9px 28px;
+  cursor: pointer;
+  text-shadow: 0 1px 3px rgba(80, 0, 40, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.4),
+    0 3px 6px rgba(100, 0, 60, 0.25);
+  transition: all 0.1s ease;
+  letter-spacing: 0.5px;
+}
+
+.glossy-btn:hover {
+  background: linear-gradient(to bottom, #FFB8DD 0%, #FF80C8 45%, #F060A8 55%, #FF80C8 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.5),
+    0 4px 10px rgba(100, 0, 60, 0.35),
+    0 0 15px rgba(255, 105, 180, 0.3);
+  transform: translateY(-1px);
+}
+
+.glossy-btn:active {
+  border-style: inset;
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 5px rgba(80, 0, 40, 0.4);
+}
+
+.glossy-btn:disabled {
+  background: linear-gradient(to bottom, #D0C0D0, #A090A0);
+  border-color: #B0A0B0;
+  color: #E0D0E0;
+  cursor: not-allowed;
+  text-shadow: none;
+  box-shadow: none;
+  transform: none;
+}
+
+.glossy-btn.blue {
+  background: linear-gradient(to bottom, #90C8FF 0%, #5090E0 45%, #3070C0 55%, #5090E0 100%);
+  border-color: #80B8F0;
+}
+.glossy-btn.blue:hover {
+  background: linear-gradient(to bottom, #A8D8FF 0%, #60A0F0 45%, #4080D0 55%, #60A0F0 100%);
+}
+
+/* ============================================
+   ~*~ MARQUEE FOOTER ~*~
+   ============================================ */
+.marquee-bar {
+  width: 100%;
+  max-width: 680px;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #7040A0, #5A2080);
+  border: 2px solid #8060B0;
+  border-radius: 8px;
+  padding: 5px 0;
+  margin: 8px 0 20px 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+.marquee-text {
+  display: inline-block;
+  white-space: nowrap;
+  color: #FFD0F0;
+  font-size: 12px;
+  letter-spacing: 1px;
+  animation: scroll-left 25s linear infinite;
+  padding-left: 100%;
+}
+
+@keyframes scroll-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+.separator { color: #FF69B4; }
+
+/* ============================================
+   ~*~ ALARM OVERLAY ~*~
+   ============================================ */
+#alarm-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 9999;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(200, 0, 0, 0.92);
+  animation: alarm-bg 0.4s ease-in-out infinite alternate;
+}
+
+#alarm-overlay.active {
+  display: flex;
+}
+
+@keyframes alarm-bg {
+  from { background: rgba(200, 0, 0, 0.92); }
+  to { background: rgba(120, 0, 0, 0.96); }
+}
+
+.alarm-shaker {
+  animation: screen-shake 0.08s linear infinite;
+}
+
+@keyframes screen-shake {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  20%  { transform: translate(-4px, 3px) rotate(-0.5deg); }
+  40%  { transform: translate(4px, -2px) rotate(0.5deg); }
+  60%  { transform: translate(-3px, -4px) rotate(-0.3deg); }
+  80%  { transform: translate(3px, 4px) rotate(0.3deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.alarm-title {
+  font-size: clamp(36px, 8vw, 80px);
+  color: #FFF;
+  text-shadow:
+    0 0 20px #FF0,
+    0 0 40px #FF0,
+    0 0 80px #F00,
+    0 0 120px #F00;
+  animation: alarm-pulse 0.5s ease-in-out infinite alternate;
+  text-align: center;
+  line-height: 1.2;
+  padding: 0 20px;
+}
+
+@keyframes alarm-pulse {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(1.08); opacity: 0.85; }
+}
+
+.alarm-sub {
+  color: #FFD0D0;
+  font-size: clamp(16px, 3vw, 26px);
+  margin-top: 20px;
+  text-align: center;
+  text-shadow: 0 0 10px rgba(255,200,200,0.5);
+  animation: alarm-sub-fade 2s ease-in-out infinite;
+  padding: 0 20px;
+}
+
+@keyframes alarm-sub-fade {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+.alarm-sub-small {
+  color: #FFB0B0;
+  font-size: clamp(11px, 2vw, 15px);
+  margin-top: 30px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* ============================================
+   ~*~ MISC / DECORATIVE ~*~
+   ============================================ */
+.sticker-label {
+  display: inline-block;
+  background: linear-gradient(135deg, #FF69B4, #FF1493);
+  color: #FFF;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  transform: rotate(-2deg);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  letter-spacing: 0.5px;
+}
+
+.footer-text {
+  font-size: 11px;
+  color: #B080B0;
+  text-align: center;
+  padding: 4px 0;
+  letter-spacing: 0.5px;
+}
+
+#debug-ear {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: #A080A0;
+  text-align: center;
+  min-height: 16px;
+}
+
+.blink-fast { animation: blink-it 0.4s step-end infinite; }
+@keyframes blink-it {
+  50% { opacity: 0; }
+}
+
+/* ============================================
+   ~*~ RESPONSIVE ~*~
+   ============================================ */
+@media (max-width: 520px) {
+  .cam-inner { width: 300px; }
+  .main-window { margin-top: 10px; }
+  .window-body { padding: 10px; gap: 10px; }
+  .status-row { flex-direction: column; gap: 2px; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<!-- sparkle layer -->
+<div id="sparkle-container"></div>
+
+<!-- main app window -->
+<div class="main-window">
+  <div class="title-bar">
+    <span class="title-bar-text">StayAwake.exe - Digital Drowsiness Defense System v2.003</span>
+    <div class="title-bar-buttons">
+      <div class="title-btn minimize">_</div>
+      <div class="title-btn maximize">+</div>
+      <div class="title-btn close">x</div>
+    </div>
+  </div>
+
+  <div class="window-body">
+    <div class="app-header">
+      <div class="app-title">~*~ StayAwake v2.003 ~*~</div>
+      <div class="app-subtitle">"ur personal anti-sleep guardian angel"</div>
+    </div>
+
+    <!-- webcam area -->
+    <div class="cam-frame">
+      <div class="cam-inner">
+        <video id="webcam" autoplay playsinline></video>
+        <canvas id="overlay-canvas"></canvas>
+        <div class="cam-label">EYE-TRACK SYS</div>
+        <div id="loading-overlay">
+          <div>initializing neural eye scanner<span class="loading-dots"></span></div>
+          <div style="font-size:12px; color:#D090D0;" id="loading-status">waiting for u to press start</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- status panel -->
+    <div class="status-panel">
+      <div class="status-title">~*~ System Status Report ~*~</div>
+
+      <div class="status-row">
+        <span class="status-label">EYES:</span>
+        <span class="status-value offline" id="eye-status">standby</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">THREAT LEVEL:</span>
+        <span class="status-value offline" id="threat-level">offline</span>
+      </div>
+      <div class="status-row">
+        <span class="status-label">CLOSED FOR:</span>
+        <span class="status-value offline" id="closed-timer">0.0s</span>
+      </div>
+
+      <div id="timer-bar-container">
+        <div id="timer-bar"></div>
+      </div>
+
+      <div id="debug-ear"></div>
+    </div>
+
+    <!-- controls -->
+    <div class="btn-row">
+      <button class="glossy-btn" id="start-btn" onclick="startSystem()">Start Watching</button>
+      <button class="glossy-btn blue" id="stop-btn" onclick="stopSystem()" disabled>Stop</button>
+    </div>
+
+    <div class="footer-text">~*~ best viewed at 1024x768 ~*~ do NOT fall asleep ~*~</div>
+  </div>
+</div>
+
+<!-- scrolling marquee -->
+<div class="marquee-bar">
+  <div class="marquee-text">
+    welcome 2 stayawake dot exe
+    <span class="separator"> *~* </span>
+    keeping u conscious since 2003
+    <span class="separator"> *~* </span>
+    powered by luv and caffeine
+    <span class="separator"> *~* </span>
+    this software is NOT fda approved
+    <span class="separator"> *~* </span>
+    pls drink water
+    <span class="separator"> *~* </span>
+    do not operate heavy machinery while drowsy
+    <span class="separator"> *~* </span>
+    ur doing great sweetie just keep those eyes open
+    <span class="separator"> *~* </span>
+    StayAwake v2.003 -- all rights reserved by nobody
+    <span class="separator"> *~* </span>
+  </div>
+</div>
+
+<!-- alarm overlay (hidden until triggered) -->
+<div id="alarm-overlay">
+  <div class="alarm-title" id="alarm-title">DROWSINESS IS A RED ALERT</div>
+  <div class="alarm-sub" id="alarm-sub">Your eyelids have betrayed you.</div>
+  <div class="alarm-sub-small">open your eyes to dismiss this very important alert</div>
+</div>
+
+<script>
+/* ============================================
+   CONFIGURATION
+   ============================================ */
+const EAR_THRESHOLD = 0.22;
+const SMOOTHING_ALPHA = 0.25;
+const ALARM_DELAY_MS = 10000;
+
+/* MediaPipe Face Mesh landmark indices for EAR */
+const RIGHT_EYE = [33, 160, 158, 133, 153, 144];
+const LEFT_EYE  = [362, 385, 387, 263, 373, 380];
+
+/* ============================================
+   STATE
+   ============================================ */
+let smoothedEAR = 0.3;
+let closedSince = null;
+let alarmActive = false;
+let isRunning = false;
+let faceMeshReady = false;
+let cameraObj = null;
+let audioCtx = null;
+let alarmOscillators = [];
+let alarmMessageIdx = 0;
+
+const alarmMessages = [
+  "Your eyelids have betrayed you.",
+  "WAKE UP. THIS IS NOT A DRILL.",
+  "The void called. It wants your consciousness back.",
+  "Sleep is for the weak and the horizontal.",
+  "Your computer is personally offended rn.",
+  "Did u just... fall asleep?? in THIS economy??",
+  "HEY. HELLO. ANYONE HOME IN THERE.",
+  "Consciousness is a privilege, not a right.",
+  "This is an intervention. From your webcam.",
+  "ur eyelids said 'goodnight' but I said NO.",
+];
+
+/* ============================================
+   DOM REFS
+   ============================================ */
+const videoEl       = document.getElementById('webcam');
+const canvasEl      = document.getElementById('overlay-canvas');
+const canvasCtx     = canvasEl.getContext('2d');
+const loadingEl     = document.getElementById('loading-overlay');
+const loadingStatus = document.getElementById('loading-status');
+const eyeStatusEl   = document.getElementById('eye-status');
+const threatLevelEl = document.getElementById('threat-level');
+const closedTimerEl = document.getElementById('closed-timer');
+const timerBar      = document.getElementById('timer-bar');
+const debugEAR      = document.getElementById('debug-ear');
+const startBtn      = document.getElementById('start-btn');
+const stopBtn       = document.getElementById('stop-btn');
+const alarmOverlay  = document.getElementById('alarm-overlay');
+const alarmTitleEl  = document.getElementById('alarm-title');
+const alarmSubEl    = document.getElementById('alarm-sub');
+
+/* ============================================
+   SPARKLE GENERATOR
+   ============================================ */
+(function createSparkles() {
+  const container = document.getElementById('sparkle-container');
+  const colors = ['', 'pink', 'blue', 'gold'];
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'sparkle ' + colors[Math.floor(Math.random() * colors.length)];
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.setProperty('--delay', (Math.random() * 4).toFixed(2) + 's');
+    s.style.setProperty('--dur', (1.5 + Math.random() * 2.5).toFixed(2) + 's');
+    s.style.width = s.style.height = (3 + Math.random() * 5) + 'px';
+    container.appendChild(s);
+  }
+})();
+
+/* ============================================
+   EAR (Eye Aspect Ratio) CALCULATION
+   ============================================ */
+function dist(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function calcEAR(landmarks, indices) {
+  const [p1, p2, p3, p4, p5, p6] = indices.map(i => landmarks[i]);
+  const vertical1 = dist(p2, p6);
+  const vertical2 = dist(p3, p5);
+  const horizontal = dist(p1, p4);
+  if (horizontal < 1e-6) return 0.3;
+  return (vertical1 + vertical2) / (2.0 * horizontal);
+}
+
+/* ============================================
+   ALARM SOUND (Web Audio API)
+   ============================================ */
+function startAlarmSound() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  const masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.18;
+  masterGain.connect(audioCtx.destination);
+
+  /* siren oscillator 1 */
+  const osc1 = audioCtx.createOscillator();
+  osc1.type = 'square';
+  osc1.frequency.value = 800;
+  osc1.connect(masterGain);
+
+  const lfo1 = audioCtx.createOscillator();
+  lfo1.frequency.value = 2.5;
+  const lfo1Gain = audioCtx.createGain();
+  lfo1Gain.gain.value = 350;
+  lfo1.connect(lfo1Gain);
+  lfo1Gain.connect(osc1.frequency);
+
+  /* siren oscillator 2 (detuned for texture) */
+  const osc2 = audioCtx.createOscillator();
+  osc2.type = 'sawtooth';
+  osc2.frequency.value = 600;
+  const osc2Gain = audioCtx.createGain();
+  osc2Gain.gain.value = 0.5;
+  osc2.connect(osc2Gain);
+  osc2Gain.connect(masterGain);
+
+  const lfo2 = audioCtx.createOscillator();
+  lfo2.frequency.value = 3.5;
+  const lfo2Gain = audioCtx.createGain();
+  lfo2Gain.gain.value = 250;
+  lfo2.connect(lfo2Gain);
+  lfo2Gain.connect(osc2.frequency);
+
+  [osc1, osc2, lfo1, lfo2].forEach(o => o.start());
+  alarmOscillators = [osc1, osc2, lfo1, lfo2, masterGain];
+}
+
+function stopAlarmSound() {
+  alarmOscillators.forEach(node => {
+    try { if (node.stop) node.stop(); } catch(e) {}
+  });
+  alarmOscillators = [];
+  if (audioCtx) {
+    audioCtx.close().catch(() => {});
+    audioCtx = null;
+  }
+}
+
+/* ============================================
+   ALARM ACTIVATION / DEACTIVATION
+   ============================================ */
+let alarmMsgInterval = null;
+
+function activateAlarm() {
+  if (alarmActive) return;
+  alarmActive = true;
+  alarmOverlay.classList.add('active');
+  document.body.classList.add('alarm-shaker');
+  startAlarmSound();
+
+  alarmMsgInterval = setInterval(() => {
+    alarmMessageIdx = (alarmMessageIdx + 1) % alarmMessages.length;
+    alarmSubEl.textContent = alarmMessages[alarmMessageIdx];
+  }, 2500);
+}
+
+function deactivateAlarm() {
+  if (!alarmActive) return;
+  alarmActive = false;
+  alarmOverlay.classList.remove('active');
+  document.body.classList.remove('alarm-shaker');
+  stopAlarmSound();
+  if (alarmMsgInterval) {
+    clearInterval(alarmMsgInterval);
+    alarmMsgInterval = null;
+  }
+}
+
+/* ============================================
+   EYE STATE PROCESSING
+   ============================================ */
+function processEyeState(landmarks) {
+  const earRight = calcEAR(landmarks, RIGHT_EYE);
+  const earLeft  = calcEAR(landmarks, LEFT_EYE);
+  const rawEAR   = (earRight + earLeft) / 2.0;
+
+  smoothedEAR = SMOOTHING_ALPHA * rawEAR + (1 - SMOOTHING_ALPHA) * smoothedEAR;
+  const isClosed = smoothedEAR < EAR_THRESHOLD;
+
+  debugEAR.textContent = 'EAR: ' + smoothedEAR.toFixed(3) + ' | threshold: ' + EAR_THRESHOLD;
+
+  if (isClosed) {
+    if (!closedSince) closedSince = Date.now();
+    const elapsed = Date.now() - closedSince;
+    updateUI(true, elapsed);
+    if (elapsed >= ALARM_DELAY_MS) activateAlarm();
+  } else {
+    closedSince = null;
+    deactivateAlarm();
+    updateUI(false, 0);
+  }
+
+  drawEyePoints(landmarks);
+}
+
+function handleNoFace() {
+  smoothedEAR = 0.3;
+  closedSince = null;
+  deactivateAlarm();
+  eyeStatusEl.textContent = 'NO FACE - are u even there??';
+  eyeStatusEl.className = 'status-value warn';
+  threatLevelEl.textContent = 'unknown';
+  threatLevelEl.className = 'status-value warn';
+  closedTimerEl.textContent = '---';
+  closedTimerEl.className = 'status-value offline';
+  timerBar.style.width = '0%';
+  timerBar.className = '';
+  debugEAR.textContent = 'EAR: --- (no face detected)';
+  canvasCtx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+}
+
+/* ============================================
+   UI UPDATES
+   ============================================ */
+function updateUI(eyesClosed, elapsed) {
+  const seconds = elapsed / 1000;
+  const pct = Math.min(100, (elapsed / ALARM_DELAY_MS) * 100);
+
+  closedTimerEl.textContent = seconds.toFixed(1) + 's';
+  timerBar.style.width = pct + '%';
+
+  if (!eyesClosed) {
+    eyeStatusEl.textContent = 'operational';
+    eyeStatusEl.className = 'status-value ok';
+    threatLevelEl.textContent = 'none - u r safe';
+    threatLevelEl.className = 'status-value ok';
+    closedTimerEl.className = 'status-value ok';
+    timerBar.className = '';
+  } else if (seconds < 3) {
+    eyeStatusEl.textContent = 'suspicious blink detected';
+    eyeStatusEl.className = 'status-value warn';
+    threatLevelEl.textContent = 'low - just a blink... right?';
+    threatLevelEl.className = 'status-value ok';
+    closedTimerEl.className = 'status-value warn';
+    timerBar.className = '';
+  } else if (seconds < 7) {
+    eyeStatusEl.textContent = 'CONCERNING EYELID ACTIVITY';
+    eyeStatusEl.className = 'status-value warn';
+    threatLevelEl.textContent = 'medium - hmmm excuse me??';
+    threatLevelEl.className = 'status-value warn';
+    closedTimerEl.className = 'status-value warn';
+    timerBar.className = 'warn';
+  } else if (seconds < 10) {
+    eyeStatusEl.textContent = 'CRITICAL - ur literally dozing off';
+    eyeStatusEl.className = 'status-value danger';
+    threatLevelEl.textContent = 'HIGH - this is ur LAST warning';
+    threatLevelEl.className = 'status-value danger';
+    closedTimerEl.className = 'status-value danger';
+    timerBar.className = 'danger';
+  } else {
+    eyeStatusEl.textContent = 'EYELID FAILURE';
+    eyeStatusEl.className = 'status-value danger blink-fast';
+    threatLevelEl.textContent = 'MAXIMUM';
+    threatLevelEl.className = 'status-value danger blink-fast';
+    closedTimerEl.className = 'status-value danger';
+    timerBar.className = 'danger';
+  }
+}
+
+/* ============================================
+   CANVAS DRAWING (eye landmark overlay)
+   ============================================ */
+function drawEyePoints(landmarks) {
+  canvasCtx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+  const w = canvasEl.width;
+  const h = canvasEl.height;
+  const all = [...RIGHT_EYE, ...LEFT_EYE];
+  const color = alarmActive ? '#FF0000' : '#00FF80';
+
+  canvasCtx.fillStyle = color;
+  canvasCtx.shadowColor = color;
+  canvasCtx.shadowBlur = 6;
+
+  for (const idx of all) {
+    const p = landmarks[idx];
+    canvasCtx.beginPath();
+    canvasCtx.arc(p.x * w, p.y * h, 3, 0, Math.PI * 2);
+    canvasCtx.fill();
+  }
+
+  canvasCtx.shadowBlur = 0;
+  canvasCtx.strokeStyle = color;
+  canvasCtx.lineWidth = 1.5;
+
+  [RIGHT_EYE, LEFT_EYE].forEach(eye => {
+    canvasCtx.beginPath();
+    const pts = eye.map(i => landmarks[i]);
+    canvasCtx.moveTo(pts[0].x * w, pts[0].y * h);
+    for (let i = 1; i < pts.length; i++) {
+      canvasCtx.lineTo(pts[i].x * w, pts[i].y * h);
+    }
+    canvasCtx.closePath();
+    canvasCtx.stroke();
+  });
+}
+
+/* ============================================
+   MEDIAPIPE FACE MESH SETUP
+   ============================================ */
+let faceMesh = null;
+
+function initFaceMesh() {
+  faceMesh = new FaceMesh({
+    locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`
+  });
+
+  faceMesh.setOptions({
+    maxNumFaces: 1,
+    refineLandmarks: true,
+    minDetectionConfidence: 0.5,
+    minTrackingConfidence: 0.5
+  });
+
+  faceMesh.onResults(onFaceMeshResults);
+}
+
+function onFaceMeshResults(results) {
+  if (!isRunning) return;
+  if (results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
+    processEyeState(results.multiFaceLandmarks[0]);
+  } else {
+    handleNoFace();
+  }
+}
+
+/* ============================================
+   CAMERA + START/STOP
+   ============================================ */
+async function startSystem() {
+  startBtn.disabled = true;
+  loadingStatus.textContent = 'requesting camera permission...';
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
+    });
+    videoEl.srcObject = stream;
+    await videoEl.play();
+
+    canvasEl.width = videoEl.videoWidth || 640;
+    canvasEl.height = videoEl.videoHeight || 480;
+
+    loadingStatus.textContent = 'loading face mesh model (be patient pls)...';
+
+    if (!faceMesh) initFaceMesh();
+
+    /* use the Camera utility from MediaPipe for frame loop */
+    cameraObj = new Camera(videoEl, {
+      onFrame: async () => {
+        if (!isRunning) return;
+        await faceMesh.send({ image: videoEl });
+      },
+      width: 640,
+      height: 480
+    });
+
+    isRunning = true;
+    await cameraObj.start();
+
+    loadingEl.style.display = 'none';
+    stopBtn.disabled = false;
+    faceMeshReady = true;
+
+  } catch (err) {
+    loadingStatus.textContent = 'ERROR: ' + err.message;
+    loadingStatus.style.color = '#FF6060';
+    console.error('StayAwake init error:', err);
+    startBtn.disabled = false;
+
+    if (err.name === 'NotAllowedError' || err.name === 'NotFoundError') {
+      loadingStatus.textContent = 'camera denied or not found -- pls allow camera access and reload';
+    } else if (err.message && err.message.includes('fetch')) {
+      loadingStatus.textContent = 'failed to load model files -- try serving via localhost';
+    }
+  }
+}
+
+function stopSystem() {
+  isRunning = false;
+  deactivateAlarm();
+
+  if (cameraObj) {
+    cameraObj.stop();
+    cameraObj = null;
+  }
+
+  const stream = videoEl.srcObject;
+  if (stream) {
+    stream.getTracks().forEach(t => t.stop());
+    videoEl.srcObject = null;
+  }
+
+  canvasCtx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+  loadingEl.style.display = 'flex';
+  loadingStatus.textContent = 'system stopped -- press start to resume';
+  loadingStatus.style.color = '#D090D0';
+
+  eyeStatusEl.textContent = 'standby';
+  eyeStatusEl.className = 'status-value offline';
+  threatLevelEl.textContent = 'offline';
+  threatLevelEl.className = 'status-value offline';
+  closedTimerEl.textContent = '0.0s';
+  closedTimerEl.className = 'status-value offline';
+  timerBar.style.width = '0%';
+  timerBar.className = '';
+  debugEAR.textContent = '';
+
+  smoothedEAR = 0.3;
+  closedSince = null;
+
+  startBtn.disabled = false;
+  stopBtn.disabled = true;
+}
+
+/* ============================================
+   DECORATIVE: fake title bar buttons
+   ============================================ */
+document.querySelector('.title-btn.close').addEventListener('click', () => {
+  alert('nice try but u cannot escape StayAwake.exe\n\nresistance is futile');
+});
+
+document.querySelector('.title-btn.minimize').addEventListener('click', () => {
+  alert('minimizing?? ur sleep is not minimized enough apparently');
+});
+
+document.querySelector('.title-btn.maximize').addEventListener('click', () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen().catch(() => {});
+  }
+});
+</script>
+</body>
+</html>
